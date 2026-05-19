@@ -1,0 +1,25 @@
+<div class="orbit-wrapper" [class.fullscreen]="fullscreen()" [class.inline]="!fullscreen()">
+  <div class="orbit-content">
+    <div class="orbit-loader">
+      <!-- Órbita exterior -->
+      <div class="orbit orbit--outer">
+        <div class="orbit-dot orbit-dot--1"><span>🛵</span></div>
+        <div class="orbit-dot orbit-dot--2"><span>📦</span></div>
+        <div class="orbit-dot orbit-dot--3"><span>🍔</span></div>
+      </div>
+      <!-- Órbita media -->
+      <div class="orbit orbit--middle">
+        <div class="orbit-dot orbit-dot--4"><span>💳</span></div>
+        <div class="orbit-dot orbit-dot--5"><span>🏠</span></div>
+      </div>
+      <!-- Órbita interior (punteada) -->
+      <div class="orbit orbit--inner"></div>
+      <!-- Centro: huella -->
+      <div class="orbit-center">
+        <div class="orbit-center-glow"></div>
+        <div class="orbit-paw">🐾</div>
+      </div>
+    </div>
+    <p class="orbit-text">{{ text() }}<span class="dots"><span>.</span><span>.</span><span>.</span></span></p>
+  </div>
+</div>

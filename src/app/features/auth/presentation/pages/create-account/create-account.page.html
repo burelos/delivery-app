@@ -1,0 +1,332 @@
+<ion-content [fullscreen]="true" class="register-content">
+
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="register-wrapper">
+
+    <!-- Header -->
+    <div class="page-header">
+      <button class="back-btn" (click)="goBack()" type="button">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+      <div class="logo-mini">
+        <span class="logo-letter-mini">X</span>
+      </div>
+    </div>
+
+    <!-- Step Indicator -->
+    <div class="step-indicator">
+      <div class="step-track">
+        <div class="step-dot" [class.active]="step() >= 1" [class.done]="step() > 1">
+          @if (step() > 1) {
+            <ion-icon name="checkmark-outline"></ion-icon>
+          } @else {
+            <span>1</span>
+          }
+        </div>
+        <div class="step-line" [class.active]="step() > 1"></div>
+        <div class="step-dot" [class.active]="step() >= 2" [class.done]="step() > 2">
+          @if (step() > 2) {
+            <ion-icon name="checkmark-outline"></ion-icon>
+          } @else {
+            <span>2</span>
+          }
+        </div>
+        <div class="step-line" [class.active]="step() > 2"></div>
+        <div class="step-dot" [class.active]="step() >= 3">
+          <span>3</span>
+        </div>
+      </div>
+      <div class="step-labels">
+        <span [class.active-label]="step() === 1">Verificación</span>
+        <span [class.active-label]="step() === 2">Datos</span>
+        <span [class.active-label]="step() === 3">Contraseña</span>
+      </div>
+    </div>
+
+    <!-- Card -->
+    <div class="register-card">
+
+      <!-- Error Banner -->
+      @if (error()) {
+        <div class="error-banner">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>{{ error() }}</span>
+        </div>
+      }
+
+      <!-- ════ STEP 1 ════ Email + Code -->
+      @if (step() === 1) {
+        <div class="step-content" [@stepAnim]>
+
+          <div class="step-heading">
+            <h2 class="card-title">Crea tu cuenta</h2>
+            <p class="card-subtitle">Verificaremos tu correo electrónico</p>
+          </div>
+
+          <!-- Email -->
+          <div class="input-group">
+            <label class="input-label">Correo electrónico</label>
+            <div class="input-wrapper">
+              <ion-icon name="mail-outline" class="input-icon-left"></ion-icon>
+              <input
+                type="email"
+                class="custom-input"
+                placeholder="correo@ejemplo.com"
+                [value]="correo()"
+                (input)="correo.set($any($event.target).value)"
+                [disabled]="codeSent()"
+                inputmode="email"
+                autocomplete="email"
+              />
+              @if (codeSent()) {
+                <ion-icon name="checkmark-circle" class="input-icon-right verified"></ion-icon>
+              }
+            </div>
+          </div>
+
+          @if (!codeSent()) {
+            <!-- Send Code Button -->
+            <button
+              class="btn-primary"
+              (click)="sendCode()"
+              [disabled]="loading()"
+              type="button"
+            >
+              @if (loading()) {
+                <ion-spinner name="crescent" class="btn-spinner"></ion-spinner>
+                <span>Enviando…</span>
+              } @else {
+                <ion-icon name="send-outline"></ion-icon>
+                <span>Enviar código</span>
+              }
+            </button>
+          }
+
+          @if (codeSent()) {
+            <!-- Code sent confirmation -->
+            <div class="code-sent-notice">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              <span>Código enviado a <strong>{{ correo() }}</strong></span>
+            </div>
+
+            <!-- Code Input -->
+            <div class="input-group">
+              <label class="input-label">Código de verificación</label>
+              <div class="input-wrapper">
+                <ion-icon name="key-outline" class="input-icon-left"></ion-icon>
+                <input
+                  type="text"
+                  class="custom-input code-input"
+                  placeholder="_ _ _ _ _ _"
+                  [value]="codigo()"
+                  (input)="codigo.set($any($event.target).value)"
+                  maxlength="6"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                />
+              </div>
+            </div>
+
+            <!-- Verify Button -->
+            <button
+              class="btn-primary"
+              (click)="verifyCode()"
+              [disabled]="loading()"
+              type="button"
+            >
+              @if (loading()) {
+                <ion-spinner name="crescent" class="btn-spinner"></ion-spinner>
+                <span>Verificando…</span>
+              } @else {
+                <ion-icon name="shield-checkmark-outline"></ion-icon>
+                <span>Verificar código</span>
+              }
+            </button>
+
+            <!-- Resend -->
+            <div class="resend-row">
+              <span class="muted-text">¿No recibiste el código?</span>
+              <button class="link-btn" (click)="sendCode()" type="button">Reenviar</button>
+            </div>
+          }
+
+        </div>
+      }
+
+      <!-- ════ STEP 2 ════ Personal Info -->
+      @if (step() === 2) {
+        <div class="step-content">
+
+          <div class="step-heading">
+            <h2 class="card-title">Tus datos</h2>
+            <p class="card-subtitle">Cuéntanos un poco sobre ti</p>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Nombre(s)</label>
+            <div class="input-wrapper">
+              <ion-icon name="person-outline" class="input-icon-left"></ion-icon>
+              <input
+                type="text"
+                class="custom-input"
+                placeholder="Juan"
+                [value]="nombre()"
+                (input)="nombre.set($any($event.target).value)"
+                autocomplete="given-name"
+              />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Apellido paterno</label>
+            <div class="input-wrapper">
+              <ion-icon name="person-outline" class="input-icon-left"></ion-icon>
+              <input
+                type="text"
+                class="custom-input"
+                placeholder="García"
+                [value]="app()"
+                (input)="app.set($any($event.target).value)"
+                autocomplete="family-name"
+              />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Apellido materno</label>
+            <div class="input-wrapper">
+              <ion-icon name="person-outline" class="input-icon-left"></ion-icon>
+              <input
+                type="text"
+                class="custom-input"
+                placeholder="López"
+                [value]="apm()"
+                (input)="apm.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+
+          <button
+            class="btn-primary"
+            (click)="continueToPassword()"
+            type="button"
+          >
+            <span>Continuar</span>
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </button>
+
+        </div>
+      }
+
+      <!-- ════ STEP 3 ════ Password -->
+      @if (step() === 3) {
+        <div class="step-content">
+
+          <div class="step-heading">
+            <h2 class="card-title">Crea tu contraseña</h2>
+            <p class="card-subtitle">Elige una contraseña segura</p>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Contraseña</label>
+            <div class="input-wrapper">
+              <ion-icon name="lock-closed-outline" class="input-icon-left"></ion-icon>
+              <input
+                [type]="showPassword() ? 'text' : 'password'"
+                class="custom-input"
+                placeholder="Mínimo 8 caracteres"
+                [value]="password()"
+                (input)="password.set($any($event.target).value)"
+                autocomplete="new-password"
+              />
+              <button class="eye-toggle" (click)="togglePassword()" type="button">
+                <ion-icon [name]="showPassword() ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+              </button>
+            </div>
+
+            <!-- Strength bar -->
+            @if (password()) {
+              <div class="strength-bar-container">
+                <div class="strength-bar">
+                  <div
+                    class="strength-fill"
+                    [class]="passwordStrengthClass()"
+                    [style.width.%]="passwordStrength() * 25"
+                  ></div>
+                </div>
+                <span class="strength-label" [class]="passwordStrengthClass()">
+                  {{ passwordStrengthLabel() }}
+                </span>
+              </div>
+
+              <ul class="password-hints">
+                <li [class.met]="password().length >= 8">
+                  <ion-icon [name]="password().length >= 8 ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
+                  Al menos 8 caracteres
+                </li>
+                <li [class.met]="hasUpperCase(password())">
+                  <ion-icon [name]="hasUpperCase(password()) ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
+                  Una mayúscula
+                </li>
+                <li [class.met]="hasNumber(password())">
+                  <ion-icon [name]="hasNumber(password()) ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
+                  Un número
+                </li>
+              </ul>
+            }
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Confirmar contraseña</label>
+            <div class="input-wrapper">
+              <ion-icon name="lock-closed-outline" class="input-icon-left"></ion-icon>
+              <input
+                [type]="showConfirmPassword() ? 'text' : 'password'"
+                class="custom-input"
+                placeholder="Repite tu contraseña"
+                [value]="confirmPassword()"
+                (input)="confirmPassword.set($any($event.target).value)"
+                autocomplete="new-password"
+              />
+              <button class="eye-toggle" (click)="toggleConfirmPassword()" type="button">
+                <ion-icon [name]="showConfirmPassword() ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+              </button>
+            </div>
+            @if (confirmPassword() && password() !== confirmPassword()) {
+              <p class="field-error">Las contraseñas no coinciden</p>
+            }
+          </div>
+
+          <button
+            class="btn-primary"
+            (click)="register()"
+            [disabled]="loading()"
+            type="button"
+          >
+            @if (loading()) {
+              <ion-spinner name="crescent" class="btn-spinner"></ion-spinner>
+              <span>Creando cuenta…</span>
+            } @else {
+              <ion-icon name="rocket-outline"></ion-icon>
+              <span>Crear cuenta</span>
+            }
+          </button>
+
+        </div>
+      }
+
+    </div>
+
+    <!-- Footer link -->
+    <div class="login-row">
+      <span class="muted-text">¿Ya tienes cuenta?</span>
+      <button class="link-btn accent" (click)="goToLogin()" type="button">
+        Inicia sesión
+      </button>
+    </div>
+
+  </div>
+
+</ion-content>

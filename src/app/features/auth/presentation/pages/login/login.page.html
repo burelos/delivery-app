@@ -1,0 +1,120 @@
+@if (loading()) {
+  <app-orbit-loader text="INICIANDO SESION" />
+}
+
+<ion-content [fullscreen]="true" class="login-content">
+
+  <!-- Background blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="login-wrapper">
+
+    <!-- Logo + Brand -->
+    <div class="logo-section">
+      <div class="logo-container">
+        <div class="logo-ring"></div>
+        <div class="logo-circle">
+          <span class="logo-letter">X</span>
+        </div>
+      </div>
+      <h1 class="brand-name">XoloDelivery</h1>
+      <p class="brand-tagline">Tu comida favorita, más rápido</p>
+    </div>
+
+    <!-- Login Card -->
+    <div class="login-card">
+
+      <h2 class="card-title">Bienvenido</h2>
+      <p class="card-subtitle">Inicia sesión para continuar</p>
+
+      <!-- Error Message -->
+      @if (error()) {
+        <div class="error-banner">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>{{ error() }}</span>
+        </div>
+      }
+
+      <!-- Email Field -->
+      <div class="input-group">
+        <label class="input-label">Correo electrónico</label>
+        <div class="input-wrapper">
+          <ion-icon name="mail-outline" class="input-icon-left"></ion-icon>
+          <input
+            type="email"
+            class="custom-input"
+            placeholder="correo@ejemplo.com"
+            [value]="correo()"
+            (input)="correo.set($any($event.target).value)"
+            autocomplete="email"
+            inputmode="email"
+          />
+        </div>
+      </div>
+
+      <!-- Password Field -->
+      <div class="input-group">
+        <label class="input-label">Contraseña</label>
+        <div class="input-wrapper">
+          <ion-icon name="lock-closed-outline" class="input-icon-left"></ion-icon>
+          <input
+            [type]="showPassword() ? 'text' : 'password'"
+            class="custom-input"
+            placeholder="••••••••"
+            [value]="password()"
+            (input)="password.set($any($event.target).value)"
+            autocomplete="current-password"
+          />
+          <button class="eye-toggle" (click)="togglePassword()" type="button">
+            <ion-icon [name]="showPassword() ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Forgot Password -->
+      <div class="forgot-row">
+        <button class="link-btn" (click)="goToForgotPassword()" type="button">
+          ¿Olvidaste tu contraseña?
+        </button>
+      </div>
+
+      <!-- Login Button -->
+      <button
+        class="btn-primary"
+        (click)="login()"
+        [disabled]="loading()"
+        type="button"
+      >
+        @if (loading()) {
+          <ion-spinner name="crescent" class="btn-spinner"></ion-spinner>
+          <span>Iniciando sesión…</span>
+        } @else {
+          <ion-icon name="log-in-outline"></ion-icon>
+          <span>Iniciar Sesión</span>
+        }
+      </button>
+
+      <!-- Divider -->
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-text">o</span>
+        <span class="divider-line"></span>
+      </div>
+
+      <!-- Register Link -->
+      <div class="register-row">
+        <span class="register-text">¿No tienes cuenta?</span>
+        <button class="link-btn accent" (click)="goToRegister()" type="button">
+          Regístrate gratis
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <p class="footer-text">Al continuar aceptas nuestros Términos y Política de Privacidad</p>
+
+  </div>
+
+</ion-content>
