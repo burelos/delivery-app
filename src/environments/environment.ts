@@ -7,5 +7,7 @@ const BASE_URL = 'http://localhost:8080/v1';
 export const environment = {
   production: false,
   apiUrl: `${BASE_URL}`,
-  urlUploads: `${BASE_URL}/uploads/`
+  urlUploads: `${BASE_URL}/uploads/`,
+  tokenKey: "xolo_token",
+  userKey: "xolo_user"
 };

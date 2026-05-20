@@ -3,7 +3,11 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
-import { AuthHttpRepository } from '../../../infrastructure/services/auth-http.repository';
+import { AuthHttpRepository } from '../../../infrastructure/http/auth-http.repository';
+import { addIcons } from 'ionicons';
+import { arrowBackOutline, keyOutline, lockOpenOutline, mailOutline, sendOutline } from 'ionicons/icons';
+import { VerificationHttpRepository } from '../../../infrastructure/http/verification-http.repository';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-forgot-password',
@@ -15,6 +19,7 @@ import { AuthHttpRepository } from '../../../infrastructure/services/auth-http.r
 export class ForgotPasswordPage {
 
   private authHttpRep = inject(AuthHttpRepository);
+  private verfHttpRep = inject(VerificationHttpRepository);
   private navCtrl = inject(NavController);
 
   // Steps: 1 = enter email, 2 = enter code, 3 = new password
@@ -37,86 +42,84 @@ export class ForgotPasswordPage {
   error = signal('');
   success = signal(false);
 
+  constructor() {
+    addIcons({ keyOutline, lockOpenOutline, sendOutline, mailOutline, arrowBackOutline });
+  }
+
   // ─── Step 1: Send recovery code ─────────────────────────────────────────────
 
-  sendCode() {
+  async sendCode() {
+
+    // Verifica que haya ingresado algo en la caja de texto
     if (!this.correo()) {
       this.error.set('Ingresa tu correo electrónico');
       return;
     }
+    // Verifica que se ingrese con correo válido
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(this.correo())) {
       this.error.set('Ingresa un correo válido');
       return;
     }
 
+    // Control de estado
     this.loading.set(true);
     this.error.set('');
 
-    // Validate email exists first, then send code
-    this.authHttpRep.validateEmail(this.correo()).subscribe({
-      next: (res: any) => {
-        if (res.success && res.data === true) {
-          // Email exists — send verification code
-          this.authHttpRep.sendVerificationCode(this.correo()).subscribe({
-            next: (codeRes: any) => {
-              this.loading.set(false);
-              if (codeRes.success) {
-                this.step.set(2);
-              } else {
-                this.error.set(codeRes.message || 'No se pudo enviar el código');
-              }
-            },
-            error: (err: any) => {
-              this.loading.set(false);
-              this.error.set(err?.error?.message || 'Error al enviar el código');
-            }
-          });
-        } else {
-          this.loading.set(false);
-          this.error.set('No encontramos una cuenta con ese correo');
-        }
-      },
-      error: (err: any) => {
-        this.loading.set(false);
-        this.error.set(err?.error?.message || 'Error al verificar el correo');
+    try {
+      // Válida que el email exista
+      let resValidMail = await lastValueFrom(this.verfHttpRep.validateEmail(this.correo()));
+      if (!resValidMail.success || resValidMail.data) {
+        this.error.set('No encontramos una cuenta con ese correo');
+        return;
       }
-    });
+      // Email exists — send verification code
+      let resVerifCode = await lastValueFrom(this.verfHttpRep.sendVerificationCode(this.correo()));
+      if (!resVerifCode.success) {
+        this.error.set(resVerifCode.message || 'No se pudo enviar el código');
+        return;
+      }
+      // Pasa al siguiente paso
+      this.step.set(2);
+
+    } catch (error: any) {
+      this.error.set(error.error.message || 'Error al enviar el código');
+    } finally {
+      this.loading.set(false);
+    }
+
   }
 
   // ─── Step 2: Verify code ─────────────────────────────────────────────────────
 
   verifyCode() {
+    // Verifica el código se a de 6 digitos
     if (!this.codigo() || this.codigo().length < 6) {
       this.error.set('Ingresa el código de 6 dígitos');
       return;
     }
 
+    // Control de estado
     this.loading.set(true);
     this.error.set('');
 
-    this.authHttpRep.verifyCode(this.correo(), this.codigo()).subscribe({
-      next: (res: any) => {
-        this.loading.set(false);
-        if (res.success) {
+    lastValueFrom(this.verfHttpRep.verifyCode(this.correo(), this.codigo()))
+      .then((res) => {
+        if (res.success)
           this.step.set(3);
-        } else {
+        else
           this.error.set(res.message || 'Código incorrecto');
-        }
-      },
-      error: (err: any) => {
+      }).catch((err) => {
+        this.error.set(err.error.message || 'Código inválido o expirado');
+      }).finally(() => {
         this.loading.set(false);
-        this.error.set(err?.error?.message || 'Código inválido o expirado');
-      }
-    });
+      })
+
   }
 
   resendCode() {
     this.error.set('');
-    this.authHttpRep.sendVerificationCode(this.correo()).subscribe({
-      next: () => {},
-      error: () => {}
-    });
+    this.sendCode();
   }
 
   // ─── Step 3: Reset password ──────────────────────────────────────────────────

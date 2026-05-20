@@ -7,16 +7,12 @@ export const routes: Routes = [
   // 1. Redirección inicial
   { path: '', canActivate: [RootRedirectGuard], children: [] },
 
-  // 2. Rutas nativas de la app
+  // 2. Rutas públicas (Si ya estás logueado, un publicGuard te expulsa de aquí al dashboard)
+  { path: 'auth', canActivate: [PublicGuard], loadChildren: () => import('./features/auth/presentation/auth.routes').then(m => m.AUTH_ROUTES) },
 
-  // Rutas públicas (Si ya estás logueado, un publicGuard te expulsa de aquí al dashboard)
-  { path: 'login', canActivate: [PublicGuard], loadComponent: () => import('./home/home.page').then(m => m.HomePage) },
+  // 3. Rutas privadas (Necesita loggearse)
+  { path: 'nav', canActivate: [AuthGuard], loadChildren: () => import('./features/auth/presentation/auth.routes').then(m => m.AUTH_ROUTES) },
 
-  { path: 'auth', loadChildren: () => import('./features/auth/presentation/auth.routes').then(m => m.AUTH_ROUTES) },
-
-  // Rutas privadas protegidas
-  { path: 'dashboard', canActivate: [AuthGuard], loadComponent: () => import('./dashboard/dashboard.page').then( m => m.DashboardPage) },
-
-  // 3. Ruta Not Found
+  // 4. Ruta Not Found
   { path: '**', loadComponent: () => import('./shared/pages/not-found/not-found.page').then(m => m.NotFoundPage)},
 ];

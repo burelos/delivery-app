@@ -1,23 +1,17 @@
 export interface User {
-  id: number;
-  correo: string;
-  estado: boolean;
-  rol: string;
-  persona?: {
-    id: number;
-    nombre: string;
-    app: string;
-    apm: string;
-    telefono?: string;
-    foto_path?: string;
-  };
-  created?: string;
-  updated?: string;
+  id: number,
+  correo: string,
+  estado: "ACTIVO" | "DESACTIVADO",
+  name: string,
+  password: null,
+  lastName: string,
+  roles: "ADMIN_NEGOCIO" | "CLIENTE" | "ENCARGADO" | "REPARTIDOR" [],
+  rolActivo?: "ADMIN_NEGOCIO" | "CLIENTE" | "ENCARGADO" | "REPARTIDOR"
 }
 
 export interface AuthResponse {
   token: string;
-  user: any;
+  user:   User;
 }
 
 export interface LoginCredentials {

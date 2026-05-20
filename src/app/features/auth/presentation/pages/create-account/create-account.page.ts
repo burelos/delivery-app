@@ -3,9 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
-import { AuthHttpRepository } from '../../../infrastructure/services/auth-http.repository';
+import { AuthHttpRepository } from '../../../infrastructure/http/auth-http.repository';
 import { AuthStorageService } from '../../../infrastructure/services/auth-storage.service';
 import { lastValueFrom } from 'rxjs';
+import { addIcons } from 'ionicons';
+import { arrowBackOutline, mailOutline, sendOutline } from 'ionicons/icons';
+import { VerificationHttpRepository } from '../../../infrastructure/http/verification-http.repository';
 
 @Component({
   selector: 'app-create-account',
@@ -17,6 +20,7 @@ import { lastValueFrom } from 'rxjs';
 export class CreateAccoutPage {
   private authStorageServ = inject(AuthStorageService);
   private authHttpRep = inject(AuthHttpRepository);
+  private verfHttpRep = inject(VerificationHttpRepository);
   private router = inject(Router);
 
   // Navigation state
@@ -71,6 +75,10 @@ export class CreateAccoutPage {
     return 'strong';
   });
 
+  constructor(){
+    addIcons({sendOutline,mailOutline,arrowBackOutline});
+  }
+
   // ─── Step 1: Send code ──────────────────────────────────────────────────────
 
   sendCode() {
@@ -87,7 +95,7 @@ export class CreateAccoutPage {
     this.loading.set(true);
     this.error.set('');
 
-    this.authHttpRep.sendVerificationCode(this.correo()).subscribe({
+    this.verfHttpRep.sendVerificationCode(this.correo()).subscribe({
       next: (res: any) => {
         this.loading.set(false);
         if (res.success) {
@@ -114,7 +122,7 @@ export class CreateAccoutPage {
     this.loading.set(true);
     this.error.set('');
 
-    this.authHttpRep.verifyCode(
+    this.verfHttpRep.verifyCode(
       this.correo(),
       this.codigo())
       .subscribe({

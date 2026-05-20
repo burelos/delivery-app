@@ -6,6 +6,6 @@ export const PublicGuard = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  return !authService.IsLoggedIn ? true : router.createUrlTree(['/dashboard']);
+  return !authService.IsLoggedIn ? true : router.createUrlTree(['/nav/catalog']);
 
 };

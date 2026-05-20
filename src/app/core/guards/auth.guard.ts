@@ -7,5 +7,5 @@ export const AuthGuard = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  return authService.IsLoggedIn ? true : router.createUrlTree(['/login']);
+  return authService.IsLoggedIn ? true : router.createUrlTree(['/auth/login']);
 };

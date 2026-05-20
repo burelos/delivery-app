@@ -8,9 +8,9 @@ export const RootRedirectGuard = () => {
 
   if (authService.IsLoggedIn) {
     // Si tiene sesión, va directo al Dashboard/Home
-    return router.createUrlTree(['/dashboard']);
+    return router.createUrlTree(['/nav/catalog']);
   } else {
     // Si no, va al Login
-    return router.createUrlTree(['/login']);
+    return router.createUrlTree(['/auth/login']);
   }
 };
