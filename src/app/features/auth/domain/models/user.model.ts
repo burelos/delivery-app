@@ -5,27 +5,29 @@ export interface User {
   name: string,
   password: null,
   lastName: string,
-  roles: "ADMIN_NEGOCIO" | "CLIENTE" | "ENCARGADO" | "REPARTIDOR" [],
-  rolActivo?: "ADMIN_NEGOCIO" | "CLIENTE" | "ENCARGADO" | "REPARTIDOR"
+  roles: "CLIENTE"[]
 }
 
 export interface AuthResponse {
   token: string;
-  user:   User;
+  user: User;
 }
 
 export interface LoginCredentials {
   correo: string;
   password: string;
+  origin: "DELIVERY_APP"
 }
 
 export interface RegisterUserData {
   correo: string;
   password: string;
-  rol?: string;
-  personaDTO: {
-    nombre: string;
-    app: string;
-    apm: string;
-  };
+  nombre: string;
+  app: string;
+  apm: string;
+}
+
+export enum ObjetivoCode {
+    RECOVERY_PASSWORD,
+    CREATE_ACCOUNT
 }

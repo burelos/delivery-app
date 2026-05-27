@@ -5,9 +5,9 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 import { AuthHttpRepository } from '../../../infrastructure/http/auth-http.repository';
 import { addIcons } from 'ionicons';
-import { arrowBackOutline, keyOutline, lockOpenOutline, mailOutline, sendOutline } from 'ionicons/icons';
-import { VerificationHttpRepository } from '../../../infrastructure/http/verification-http.repository';
+import { arrowBackOutline, checkmarkOutline, keyOutline, lockOpenOutline, mailOutline, sendOutline, shieldCheckmarkOutline } from 'ionicons/icons';
 import { lastValueFrom } from 'rxjs';
+import { ObjetivoCode } from '../../../domain/models/user.model';
 
 @Component({
   selector: 'app-forgot-password',
@@ -19,7 +19,6 @@ import { lastValueFrom } from 'rxjs';
 export class ForgotPasswordPage {
 
   private authHttpRep = inject(AuthHttpRepository);
-  private verfHttpRep = inject(VerificationHttpRepository);
   private navCtrl = inject(NavController);
 
   // Steps: 1 = enter email, 2 = enter code, 3 = new password
@@ -43,7 +42,7 @@ export class ForgotPasswordPage {
   success = signal(false);
 
   constructor() {
-    addIcons({ keyOutline, lockOpenOutline, sendOutline, mailOutline, arrowBackOutline });
+    addIcons({ keyOutline, checkmarkOutline, shieldCheckmarkOutline, lockOpenOutline, sendOutline, mailOutline, arrowBackOutline });
   }
 
   // ─── Step 1: Send recovery code ─────────────────────────────────────────────
@@ -67,14 +66,9 @@ export class ForgotPasswordPage {
     this.error.set('');
 
     try {
-      // Válida que el email exista
-      let resValidMail = await lastValueFrom(this.verfHttpRep.validateEmail(this.correo()));
-      if (!resValidMail.success || resValidMail.data) {
-        this.error.set('No encontramos una cuenta con ese correo');
-        return;
-      }
-      // Email exists — send verification code
-      let resVerifCode = await lastValueFrom(this.verfHttpRep.sendVerificationCode(this.correo()));
+
+      // Send verification code
+      let resVerifCode = await lastValueFrom(this.authHttpRep.sendVerificationCode(this.correo(), ObjetivoCode.RECOVERY_PASSWORD));
       if (!resVerifCode.success) {
         this.error.set(resVerifCode.message || 'No se pudo enviar el código');
         return;
@@ -103,7 +97,7 @@ export class ForgotPasswordPage {
     this.loading.set(true);
     this.error.set('');
 
-    lastValueFrom(this.verfHttpRep.verifyCode(this.correo(), this.codigo()))
+    lastValueFrom(this.authHttpRep.verifyCode(this.correo(), this.codigo()))
       .then((res) => {
         if (res.success)
           this.step.set(3);
@@ -143,7 +137,7 @@ export class ForgotPasswordPage {
 
     // Use restorePassword endpoint — passes email; backend uses the verified
     // code session to authorize the reset. Then auto-login.
-    this.authHttpRep.restorePassword(this.correo(), this.newPassword()).subscribe({
+    this.authHttpRep.recoverPassword(this.correo(), this.newPassword()).subscribe({
       next: (res: any) => {
         this.loading.set(false);
         if (res.success) {

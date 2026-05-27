@@ -6,7 +6,8 @@ import { AuthService } from '../services/auth.service';
 
 /** Routes that should NOT receive the Authorization header. */
 const PUBLIC_ROUTES: string[] = [
-  '/v1/auth/login'
+  '/v1/auth/login',
+  '/v1/verification/send-code'
 ];
 
 function isPublicRoute(url: string): boolean {

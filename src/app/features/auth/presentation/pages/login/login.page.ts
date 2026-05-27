@@ -42,7 +42,8 @@ export class LoginPage {
 
     this.authHttpRep.login({
       correo: this.correo(),
-      password: this.password()
+      password: this.password(),
+      origin: "DELIVERY_APP"
     }).subscribe({
       next: async (res) => {
         if (res.success && res.data) {

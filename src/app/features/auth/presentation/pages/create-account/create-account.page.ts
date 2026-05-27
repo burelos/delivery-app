@@ -1,3 +1,4 @@
+import { ObjetivoCode, RegisterUserData } from './../../../domain/models/user.model';
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +9,6 @@ import { AuthStorageService } from '../../../infrastructure/services/auth-storag
 import { lastValueFrom } from 'rxjs';
 import { addIcons } from 'ionicons';
 import { arrowBackOutline, mailOutline, sendOutline } from 'ionicons/icons';
-import { VerificationHttpRepository } from '../../../infrastructure/http/verification-http.repository';
 
 @Component({
   selector: 'app-create-account',
@@ -20,7 +20,6 @@ import { VerificationHttpRepository } from '../../../infrastructure/http/verific
 export class CreateAccoutPage {
   private authStorageServ = inject(AuthStorageService);
   private authHttpRep = inject(AuthHttpRepository);
-  private verfHttpRep = inject(VerificationHttpRepository);
   private router = inject(Router);
 
   // Navigation state
@@ -75,8 +74,8 @@ export class CreateAccoutPage {
     return 'strong';
   });
 
-  constructor(){
-    addIcons({sendOutline,mailOutline,arrowBackOutline});
+  constructor() {
+    addIcons({ sendOutline, mailOutline, arrowBackOutline });
   }
 
   // ─── Step 1: Send code ──────────────────────────────────────────────────────
@@ -95,7 +94,7 @@ export class CreateAccoutPage {
     this.loading.set(true);
     this.error.set('');
 
-    this.verfHttpRep.sendVerificationCode(this.correo()).subscribe({
+    this.authHttpRep.sendVerificationCode(this.correo(), ObjetivoCode.CREATE_ACCOUNT).subscribe({
       next: (res: any) => {
         this.loading.set(false);
         if (res.success) {
@@ -122,7 +121,7 @@ export class CreateAccoutPage {
     this.loading.set(true);
     this.error.set('');
 
-    this.verfHttpRep.verifyCode(
+    this.authHttpRep.verifyCode(
       this.correo(),
       this.codigo())
       .subscribe({
@@ -171,45 +170,43 @@ export class CreateAccoutPage {
     this.loading.set(true);
     this.error.set('');
 
-    const dto = {
+    const dto: RegisterUserData = {
       correo: this.correo(),
       password: this.password(),
-      rol: 'CLIENTE',
-      personaDTO: {
-        nombre: this.nombre(),
-        app: this.app(),
-        apm: this.apm()
-      }
+      nombre: this.nombre(),
+      app: this.app(),
+      apm: this.apm()
     };
 
     lastValueFrom(this.authHttpRep.register(dto))
-    .then((res) => {
+      .then((res) => {
         if (res.success) {
           // Auto-login after registration
           lastValueFrom(this.authHttpRep.login({
             correo: this.correo(),
-            password: this.password()
+            password: this.password(),
+            origin: "DELIVERY_APP"
           }))
-          .then(async (loginRes) => {
+            .then(async (loginRes) => {
               if (loginRes.success && loginRes.data) {
                 await this.authStorageServ.saveSession(loginRes.data.token, loginRes.data.user);
               }
-              this.router.navigate(['/auth/dashboard'], { replaceUrl: true });
+              this.router.navigate(['/auth/catalog'], { replaceUrl: true });
             },
-            (err) => {
-              this.router.navigate(['/auth/login'], { replaceUrl: true });
-            }
-          );
+              (err) => {
+                this.router.navigate(['/auth/login'], { replaceUrl: true });
+              }
+            );
         } else {
           this.error.set(res.message || 'Error al registrarse');
           this.loading.set(false);
         }
       },
-      (err) => {
-        this.error.set(err?.error?.message || 'Error al crear la cuenta');
-        this.loading.set(false);
-      }
-    );
+        (err) => {
+          this.error.set(err?.error?.message || 'Error al crear la cuenta');
+          this.loading.set(false);
+        }
+      );
   }
 
   // ─── Navigation ─────────────────────────────────────────────────────────────
